@@ -1,0 +1,44 @@
+---
+- name: Create backup directory
+  file:
+    path: "{{ aerospike_backup_local_dir }}"
+    state: directory
+
+- name: Install python requirenments
+  pip:
+    name:
+      - google-cloud-storage
+      - boto3
+
+- name: Copy aerospike-backup.py script
+  template:
+    src: "aerospike-backup.py"
+    dest: '/usr/bin/aerospike-backup.py'
+    mode: 0755
+
+- name: Add cronjob for aerospike-backup
+  cron:
+    name: aerospike backup and upload to remote bucket
+    minute: '15'
+    hour: '0'
+    job: 'aerospike-backup.py >> /var/log/aerospike-backup.log 2>&1'
+
+- name: Add crontab env variables
+  cron:
+    name: "{{ item.name }}"
+    env: yes
+    job: "{{ item.value }}"
+  when: item.value != ''
+  loop:
+    - { name: 'AWS_ACCESS_KEY_ID', value: '{{ aerospike_backup_aws_access_key_id }}' }
+    - { name: 'AWS_SECRET_ACCESS_KEY', value: '{{ aerospike_backup_aws_secret_access_key }}' }
+    - { name: 'AWS_DEFAULT_REGION', value: '{{ aerospike_backup_aws_region }}' }
+    - { name: 'GOOGLE_APPLICATION_CREDENTIALS', value: '{{ aerospike_backup_gcp_credentials_file }}' }
+
+- name: Copy logrotate conf for aerospike-backup logs
+  copy:
+    src: logrotate.conf
+    dest: /etc/logrotate.d/aerospike-backup
+    owner: root
+    group: root
+    mode: '0644'

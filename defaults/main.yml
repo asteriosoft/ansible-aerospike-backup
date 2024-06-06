@@ -1,0 +1,22 @@
+aerospike_backup_host: "localhost"
+aerospike_backup_port: "3000"
+aerospike_backup_namespaces: []
+aerospike_backup_local_dir: "/tmp/aerospike-backup"
+aerospike_backup_disk_space_threshold: 80
+aerospike_backup_remote_storage: "none" # gcs/s3 supported
+aerospike_backup_bucket_name: "backups"
+aerospike_backup_bucket_dir: "aerospike"
+aerospike_backup_use_compression: true
+aerospike_backup_compression_level: 3
+aerospike_backup_delete_locally: false
+aerospike_backup_skip_when_delete_locally: 0
+aerospike_backup_telergam_api_token: ""
+aerospike_backup_telegram_chat_id: ""
+
+## For AWS auth using access keys
+aerospike_backup_aws_access_key_id: ""
+aerospike_backup_aws_secret_access_key: ""
+aerospike_backup_aws_region: ""
+
+## For GCP auth using credentials json file
+aerospike_backup_gcp_credentials_file: ""
