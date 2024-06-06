@@ -26,7 +26,7 @@ deleteLocally = {{ aerospike_backup_delete_locally }}
 skipWhenDelete = {{ aerospike_backup_skip_when_delete_locally }}
 aerospikeHost = "{{ aerospike_backup_host }}"
 aerospikePort = "{{ aerospike_backup_port}}"
-aerospikeNamespaces = [{{ aerospike_backup_namespaces | join(',') }}]
+aerospikeNamespaces = ['{{ aerospike_backup_namespaces | join("\', \'") }}']
 telergamApiToken = "{{ aerospike_backup_telergam_api_token }}"
 telegramChatId = "{{ aerospike_backup_telegram_chat_id }}"
 
