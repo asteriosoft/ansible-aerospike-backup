@@ -19,8 +19,11 @@
 - name: Add cronjob for aerospike-backup
   cron:
     name: aerospike backup and upload to remote bucket
-    minute: '15'
-    hour: '0'
+    minute: "{{ aerospike_backup_cron_minute }}"
+    hour: "{{ aerospike_backup_cron_hour }}"
+    day: "{{ aerospike_backup_cron_day }}"
+    month: "{{ aerospike_backup_cron_month }}"
+    weekday: "{{ aerospike_backup_cron_weekday }}"
     job: 'aerospike-backup.py >> /var/log/aerospike-backup.log 2>&1'
 
 - name: Add crontab env variables
