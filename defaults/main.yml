@@ -6,6 +6,7 @@ aerospike_backup_disk_space_threshold: 80
 aerospike_backup_remote_storage: "none" # gcs/s3 supported
 aerospike_backup_bucket_name: "backups"
 aerospike_backup_bucket_dir: "aerospike"
+aerospike_backup_bucket_dir_split_by_months: false
 aerospike_backup_use_compression: true
 aerospike_backup_compression_level: 3
 aerospike_backup_delete_locally: false
