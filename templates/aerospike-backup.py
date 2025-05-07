@@ -27,6 +27,7 @@ skipWhenDelete = {{ aerospike_backup_skip_when_delete_locally }}
 aerospikeHost = "{{ aerospike_backup_host }}"
 aerospikePort = "{{ aerospike_backup_port}}"
 aerospikeNamespaces = ['{{ aerospike_backup_namespaces | join("\', \'") }}']
+aerospikeSets = "{{ aerospike_backup_sets }}"
 telergamApiToken = "{{ aerospike_backup_telergam_api_token }}"
 telegramChatId = "{{ aerospike_backup_telegram_chat_id }}"
 
@@ -54,13 +55,13 @@ def disk_space_check(path, threshold):
         send_to_telegram(telergamApiToken, telegramChatId, "Aerospike-backup: Not enough disk space to create an aerospike backup")
         sys.exit(1)
 
-def create_aerospike_backup(host,port,namespace,backup_name):
+def create_aerospike_backup(host, port, namespace, sets, backup_name):
     if useCompression:
         compress_options = f"--compress zstd --compression-level {compressionLevel}"
         backup_name = f"{backup_name}.zstd"
     else:
         compress_options = ""
-    cmd = f"asbackup --host {host} --port {port} --namespace {namespace} {compress_options} --output-file {namespace}_{backup_name}"
+    cmd = f'asbackup --host {host} --port {port} --namespace {namespace} {"--set "+sets if sets != "" else ""} {compress_options} --output-file {namespace}_{backup_name}'
     process = subprocess.run(cmd, shell=True)
     if process.returncode == 0:
         logging.info(f"Successfully created backup {namespace}_{backup_name}")
@@ -163,7 +164,7 @@ def main():
     disk_space_check(backupDir, backupDiskThreshold)
     os.chdir(backupDir)
     for namespace in aerospikeNamespaces:
-        create_aerospike_backup(aerospikeHost,aerospikePort,namespace,backupName)
+        create_aerospike_backup(aerospikeHost,aerospikePort,namespace,aerospikeSets,backupName)
     for index, file in enumerate(sorted(os.listdir(backupDir), reverse=True, key=os.path.getmtime)):
         if remoteStorage == "gcs":
             if not check_remote_exists_gcs(bucketName, bucketDir, file):

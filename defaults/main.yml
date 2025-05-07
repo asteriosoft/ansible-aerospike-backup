@@ -1,6 +1,7 @@
 aerospike_backup_host: "localhost"
 aerospike_backup_port: "3000"
 aerospike_backup_namespaces: []
+aerospike_backup_sets: "" # currently supports for one namespace only
 aerospike_backup_local_dir: "/tmp/aerospike-backup"
 aerospike_backup_disk_space_threshold: 80
 aerospike_backup_remote_storage: "none" # gcs/s3 supported
