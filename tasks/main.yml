@@ -1,4 +1,9 @@
 ---
+- name: Check sets and exclude sets are not both set
+  assert:
+    that: not (aerospike_backup_sets != "" and aerospike_backup_exclude_sets | length > 0)
+    fail_msg: aerospike_backup_sets and aerospike_backup_exclude_sets can not be used together
+
 - name: Create backup directory
   file:
     path: "{{ aerospike_backup_local_dir }}"
@@ -13,18 +18,18 @@
 - name: Copy aerospike-backup.py script
   template:
     src: "aerospike-backup.py"
-    dest: '/usr/bin/aerospike-backup.py'
+    dest: "/usr/bin/aerospike-backup{{ aerospike_backup_job_suffix }}.py"
     mode: 0755
 
 - name: Add cronjob for aerospike-backup
   cron:
-    name: aerospike backup and upload to remote bucket
+    name: "aerospike backup and upload to remote bucket{{ (' (' + aerospike_backup_job_name + ')') if aerospike_backup_job_name else '' }}"
     minute: "{{ aerospike_backup_cron_minute }}"
     hour: "{{ aerospike_backup_cron_hour }}"
     day: "{{ aerospike_backup_cron_day }}"
     month: "{{ aerospike_backup_cron_month }}"
     weekday: "{{ aerospike_backup_cron_weekday }}"
-    job: 'aerospike-backup.py >> /var/log/aerospike-backup.log 2>&1'
+    job: "aerospike-backup{{ aerospike_backup_job_suffix }}.py >> /var/log/aerospike-backup{{ aerospike_backup_job_suffix }}.log 2>&1"
 
 - name: Add crontab env variables
   cron:

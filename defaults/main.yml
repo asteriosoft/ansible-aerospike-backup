@@ -1,8 +1,18 @@
 aerospike_backup_host: "localhost"
 aerospike_backup_port: "3000"
 aerospike_backup_namespaces: []
-aerospike_backup_sets: "" # currently supports for one namespace only
-aerospike_backup_local_dir: "/tmp/aerospike-backup"
+aerospike_backup_sets: "" # currently supports for one namespace only; comma-separated list of sets
+# all sets of the namespace except these; the set list is read with asinfo at backup
+# time, so new sets are included. Records without a set are not backed up in this mode.
+# Can not be used together with aerospike_backup_sets.
+aerospike_backup_exclude_sets: []
+# several backup jobs on one host (e.g. a set backed up on another schedule): each job
+# gets its own script, cron entry, log and local dir, suffixed with "-<job name>".
+# "" keeps the single-job names of 0.1.x.
+aerospike_backup_job_name: ""
+# inserted after "<namespace>_" in the backup file name, e.g. "PUC_"
+aerospike_backup_file_prefix: ""
+aerospike_backup_local_dir: "/tmp/aerospike-backup{{ aerospike_backup_job_suffix }}"
 aerospike_backup_disk_space_threshold: 80
 aerospike_backup_remote_storage: "none" # gcs/s3 supported
 aerospike_backup_bucket_name: "backups"
@@ -29,3 +39,6 @@ aerospike_backup_cron_hour: 0
 aerospike_backup_cron_day: "*"
 aerospike_backup_cron_month: "*"
 aerospike_backup_cron_weekday: "*"
+
+## internal
+aerospike_backup_job_suffix: "{{ ('-' + aerospike_backup_job_name) if aerospike_backup_job_name else '' }}"

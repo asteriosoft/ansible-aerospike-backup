@@ -28,6 +28,8 @@ aerospikeHost = "{{ aerospike_backup_host }}"
 aerospikePort = "{{ aerospike_backup_port}}"
 aerospikeNamespaces = ['{{ aerospike_backup_namespaces | join("\', \'") }}']
 aerospikeSets = "{{ aerospike_backup_sets }}"
+aerospikeExcludeSets = [{{ aerospike_backup_exclude_sets | map('to_json') | join(', ') }}]
+filePrefix = "{{ aerospike_backup_file_prefix }}"
 telergamApiToken = "{{ aerospike_backup_telergam_api_token }}"
 telegramChatId = "{{ aerospike_backup_telegram_chat_id }}"
 
@@ -55,7 +57,26 @@ def disk_space_check(path, threshold):
         send_to_telegram(telergamApiToken, telegramChatId, "Aerospike-backup: Not enough disk space to create an aerospike backup")
         sys.exit(1)
 
+def namespace_sets_except(host, port, namespace, exclude):
+    # "ns=<ns>:set=<set>:objects=..." entries separated by ";"
+    process = subprocess.run(['asinfo', '-h', host, '-p', port, '-v', f'sets/{namespace}'],
+                             capture_output=True, text=True)
+    sets = []
+    for entry in process.stdout.strip().split(';'):
+        fields = dict(f.split('=', 1) for f in entry.split(':') if '=' in f)
+        if fields.get('set') and fields['set'] not in exclude and fields['set'] not in sets:
+            sets.append(fields['set'])
+    if process.returncode != 0 or not sets:
+        logging.error(f"Can't read the sets of namespace {namespace} (asinfo return code {process.returncode})")
+        send_to_telegram(telergamApiToken, telegramChatId, "Aerospike-backup: can't read the sets of the namespace, backup skipped")
+        sys.exit(1)
+    logging.info(f"Sets of {namespace} without {','.join(exclude)}: {','.join(sets)}")
+    return ','.join(sets)
+
 def create_aerospike_backup(host, port, namespace, sets, backup_name):
+    if aerospikeExcludeSets:
+        sets = namespace_sets_except(host, port, namespace, aerospikeExcludeSets)
+    backup_name = f"{filePrefix}{backup_name}"
     if useCompression:
         compress_options = f"--compress zstd --compression-level {compressionLevel}"
         backup_name = f"{backup_name}.zstd"
